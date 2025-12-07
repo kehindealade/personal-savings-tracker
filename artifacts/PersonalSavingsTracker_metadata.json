@@ -12,11 +12,6 @@
 			},
 			{
 				"inputs": [],
-				"name": "CantWithdrawNotYourWallet",
-				"type": "error"
-			},
-			{
-				"inputs": [],
 				"name": "MINIMUMDEPOSIT",
 				"outputs": [
 					{
@@ -42,6 +37,25 @@
 						"internalType": "uint256",
 						"name": "amountFunded",
 						"type": "uint256"
+					}
+				],
+				"stateMutability": "view",
+				"type": "function"
+			},
+			{
+				"inputs": [
+					{
+						"internalType": "address",
+						"name": "senderAddress",
+						"type": "address"
+					}
+				],
+				"name": "addressToHasDeposited",
+				"outputs": [
+					{
+						"internalType": "bool",
+						"name": "hasDeposited",
+						"type": "bool"
 					}
 				],
 				"stateMutability": "view",
@@ -76,8 +90,14 @@
 			{
 				"inputs": [],
 				"name": "getMyTotalMoney",
-				"outputs": [],
-				"stateMutability": "nonpayable",
+				"outputs": [
+					{
+						"internalType": "uint256",
+						"name": "",
+						"type": "uint256"
+					}
+				],
+				"stateMutability": "view",
 				"type": "function"
 			},
 			{
@@ -109,8 +129,14 @@
 			{
 				"inputs": [],
 				"name": "totalDeposit",
-				"outputs": [],
-				"stateMutability": "nonpayable",
+				"outputs": [
+					{
+						"internalType": "uint256",
+						"name": "",
+						"type": "uint256"
+					}
+				],
+				"stateMutability": "view",
 				"type": "function"
 			},
 			{
@@ -170,11 +196,11 @@
 			]
 		},
 		"contracts/PersonalSavingsTracker.sol": {
-			"keccak256": "0xe1f6311a31b04f7d66e392af4a1a2d3fd494050cd8866aac885eecd41585d12a",
+			"keccak256": "0x79f5c5d489c3ed09294a96d8441421b66da5b6e32187dec95a6d18c0e87dc7bd",
 			"license": "MIT",
 			"urls": [
-				"bzz-raw://51a52c450c6cc632789f8c6ec419d4f0cf2fa023b05e3fd8f3a2d3beffc3bf2e",
-				"dweb:/ipfs/QmSc6bixNZyJZFUgJVyaRW3PdEPQZfQxhxpLqvcJNo6pct"
+				"bzz-raw://3fff287570fcb6daff3e8d662f63392a905aa866b8b5dc177310eb0bb3876d5e",
+				"dweb:/ipfs/QmagMtwPYKwew7h7182K7VFE2vKDTSG6Q8zEUiZP8FkSGp"
 			]
 		},
 		"contracts/PriceConverter.sol": {

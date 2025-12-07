@@ -21,6 +21,9 @@ contract PersonalSavingsTracker {
     mapping(address senderAddress => uint256 amountFunded)
         public addressToFunderBalance;
 
+    mapping(address senderAddress => bool hasDeposited)
+        public addressToHasDeposited;
+
     // uint256 public constant MINIMUMDEPOSIT = 5;
     uint256 public constant MINIMUMDEPOSIT = 5e18;
 
@@ -35,19 +38,13 @@ contract PersonalSavingsTracker {
 
         // require(amountSent >= MINIMUMDEPOSIT, "You need to fund more ETH!");
 
-        depositers.push(sender);
-        addressToFunderBalance[sender] += amountSent;
-    }
-
-    function totalDeposit() public ownerOnly {
-        for (
-            uint256 currentIndex = 0;
-            currentIndex < depositers.length;
-            currentIndex++
-        ) {
-            address currentFunder = depositers[currentIndex];
-            totalDepositsInContract += addressToFunderBalance[currentFunder];
+        if (!addressToHasDeposited[sender]) {
+            addressToHasDeposited[sender] = true;
+            depositers.push(sender);
         }
+
+        addressToFunderBalance[sender] += amountSent;
+        totalDepositsInContract += amountSent;
     }
 
     modifier ownerOnly() {
@@ -56,48 +53,23 @@ contract PersonalSavingsTracker {
     }
 
     function withdraw() public {
-        address userToWithdraw;
         address userAskingToWithdraw = msg.sender;
-        uint256 userBalance;
+        uint256 userBalance = addressToFunderBalance[userAskingToWithdraw];
 
-        for (
-            uint256 currentIndex = 0;
-            currentIndex < depositers.length;
-            currentIndex++
-        ) {
-            address currentFunder = depositers[currentIndex];
+        require(userBalance > 0, "Can't withdraw zero balance!");
 
-            if (currentFunder == userAskingToWithdraw) {
-                userToWithdraw = currentFunder;
+        addressToFunderBalance[userAskingToWithdraw] = 0;
+        (bool sentSuccess, ) = payable(msg.sender).call{value: userBalance}("");
+        totalDepositsInContract -= userBalance;
 
-                userBalance = addressToFunderBalance[currentFunder];
-                (bool sentSuccess, ) = payable(userToWithdraw).call{
-                    value: userBalance
-                }("");
-
-                addressToFunderBalance[currentFunder] = 0;
-
-                require(sentSuccess, "Cannot withdraw");
-            }
-        }
-
-        require(userToWithdraw != address(0), CantWithdrawNotYourWallet());
+        require(sentSuccess, "Withdraw failed");
     }
 
-    function getMyTotalMoney() public {
-        for (
-            uint256 currentIndex = 0;
-            currentIndex < depositers.length;
-            currentIndex++
-        ) {
-            if (msg.sender == depositers[currentIndex]) {
-                myMoneyTotal = uint256(
-                    addressToFunderBalance[depositers[currentIndex]]
-                );
-                return;
-            }
-        }
+    function getMyTotalMoney() public view returns (uint256) {
+        return addressToFunderBalance[msg.sender];
+    }
 
-        revert("You didn't save in this contract");
+    function totalDeposit() public view ownerOnly returns (uint256) {
+        return totalDepositsInContract;
     }
 }
